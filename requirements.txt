@@ -1,0 +1,6 @@
+litestar
+litestar[sqlalchemy]
+litestar[jwt]
+litestar[pydantic]
+litestar[structlog]
+python-dotenv
