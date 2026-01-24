@@ -45,7 +45,8 @@ class AuthController(Controller):
     ) -> AuthResponse:
         """用户登录."""
         user = await auth_service.authenticate(data)
-        return auth_service.create_tokens(str(user.id), user.username)
+        tokens = auth_service.create_tokens(str(user.id), user.username)
+        return AuthResponse(**tokens)
 
     @post("/refresh")
     async def refresh(
@@ -54,13 +55,17 @@ class AuthController(Controller):
         auth_service: AuthService,
     ) -> AuthResponse:
         """刷新 Token."""
-        return await auth_service.refresh_tokens(data.refresh_token)
+        tokens = await auth_service.refresh_tokens(data.refresh_token)
+        return AuthResponse(**tokens)
 
     @get("/me")
     async def get_current_user(
         self,
         request: Request[User, Token, Any],
-        auth_service: AuthService,
     ) -> UserResponse:
         """获取当前用户信息."""
-        return auth_service.to_user_response(request.user)
+        return UserResponse(
+            id=request.user.id,
+            username=request.user.username,
+            is_active=request.user.is_active,
+        )

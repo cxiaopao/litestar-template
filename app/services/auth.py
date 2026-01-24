@@ -10,12 +10,7 @@ from app.dependencies.auth import jwt_auth
 from app.exceptions import UnauthorizedException, ValidationException
 from app.models import User
 from app.repositories.user import UserRepository
-from app.schemas.auth import (
-    AuthResponse,
-    LoginRequest,
-    RegisterRequest,
-    UserResponse,
-)
+from app.schemas.auth import LoginRequest, RegisterRequest
 
 
 class AuthService:
@@ -62,17 +57,7 @@ class AuthService:
         return user
 
     @staticmethod
-    def to_user_response(user: User) -> UserResponse:
-        """转换为用户响应."""
-        return UserResponse(
-            id=user.id,
-            username=user.username,
-            is_active=user.is_active,
-            created_at=user.created_at,
-        )
-
-    @staticmethod
-    def create_tokens(user_id: str, username: str) -> AuthResponse:
+    def create_tokens(user_id: str, username: str) -> dict[str, str]:
         """创建 access_token 和 refresh_token."""
         access_token = jwt_auth.create_token(
             identifier=user_id,
@@ -85,12 +70,12 @@ class AuthService:
             token_extras={"username": username, "type": "refresh"},
         )
 
-        return AuthResponse(
-            access_token=access_token,
-            refresh_token=refresh_token,
-        )
+        return {
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+        }
 
-    async def refresh_tokens(self, refresh_token: str) -> AuthResponse:
+    async def refresh_tokens(self, refresh_token: str) -> dict[str, str]:
         """使用 refresh_token 刷新令牌."""
         try:
             token = Token.decode(
