@@ -1,3 +1,6 @@
+uvicorn
+bcrypt
+aiosqlite
 litestar
 litestar[sqlalchemy]
 litestar[jwt]
